@@ -1,0 +1,95 @@
+@using ProductCrudApp.Models
+@model IEnumerable<Order>
+
+@{
+    Layout = "_AdminDashboardLayout";
+    ViewBag.ActiveMenu = "reports";
+}
+
+<div class="container-fluid py-4">
+        <!-- MAIN CONTENT -->
+        <div class="col-md-9 col-lg-10 py-4">
+
+            <h2 class="fw-bold mb-3">Daily Report (@ViewBag.Date)</h2>
+
+            <!-- SUMMARY BOXES -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h6>Total Revenue</h6>
+                            <h3 class="fw-bold text-primary">$@ViewBag.TotalRevenue</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h6>Total Orders</h6>
+                            <h3 class="fw-bold">@ViewBag.TotalOrders</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h6>Total Qty Sold</h6>
+                            <h3 class="fw-bold">@ViewBag.TotalQty</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ORDERS TABLE -->
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">Orders</div>
+                <div class="card-body p-0">
+
+                    <table class="table table-bordered mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Date</th>
+                                <th>Items</th>
+                                <th>Grand Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model)
+                            {
+                                <tr>
+                                    <td>@order.Id</td>
+                                    <td>@order.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td>
+                                        @foreach (var item in order.Items)
+                                        {
+                                            <div>
+    @(item.Product != null ? $"{item.Product.Name} (x {item.Quantity})" : $"[Deleted Product] (x {item.Quantity})")
+</div>
+
+                                        }
+                                    </td>
+                                    <td>$@order.GrandTotal</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .nav-link.active {
+        background-color: #e7f1ff;
+        border-radius: 6px;
+        font-weight: bold;
+        color: #0d6efd !important;
+    }
+</style>

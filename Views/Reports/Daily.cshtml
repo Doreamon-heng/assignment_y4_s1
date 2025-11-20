@@ -1,0 +1,42 @@
+@model IEnumerable<ProductCrudApp.Models.Order>
+@{
+    ViewData["Title"] = "Daily Report";
+    string date = (string)ViewBag.Date;
+    decimal total = (decimal)ViewBag.TotalRevenue;
+    int orderCount = (int)ViewBag.TotalOrders;
+    int totalQty = (int)ViewBag.TotalQty;
+}
+<h2>Daily Report – @date</h2>
+
+<form method="get" class="mb-3">
+  <div class="input-group" style="max-width:320px">
+    <input type="date" name="date" class="form-control" value="@date" />
+    <button class="btn btn-primary">Go</button>
+  </div>
+</form>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card card-body">Orders: <strong>@orderCount</strong></div></div>
+  <div class="col-md-3"><div class="card card-body">Items Sold: <strong>@totalQty</strong></div></div>
+  <div class="col-md-3"><div class="card card-body">Revenue: <strong>@total.ToString("0.00")</strong></div></div>
+</div>
+
+<table class="table table-bordered">
+  <thead><tr><th>ID</th><th>Customer</th><th>Created (UTC)</th><th class="text-end">Total</th></tr></thead>
+  <tbody>
+@foreach (var o in Model)
+{
+  <tr>
+    <td>@o.Id</td>
+    <td>@o.CustomerName</td>
+    <td>@o.CreatedAt</td>
+    <td class="text-end">@o.GrandTotal.ToString("0.00")</td>
+  </tr>
+}
+  </tbody>
+</table>
+
+@if (!Model.Any())
+{
+  <div class="alert alert-info">No orders for @date.</div>
+}

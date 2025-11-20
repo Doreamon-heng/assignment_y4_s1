@@ -1,0 +1,135 @@
+@* _AdminDashboardLayout.cshtml *@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Dashboard</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.css" />
+    <style>
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: -220px;
+            /* hide initially */
+            width: 220px;
+            height: 100vh;
+            background-color: #f8f9fa;
+            padding: 1rem;
+            transition: left 0.3s ease;
+            z-index: 1040;
+        }
+
+        #sidebar.show {
+            left: 0;
+        }
+
+        .sidebar .nav-link.active {
+            background-color: #e7f1ff;
+            font-weight: bold;
+            color: #0d6efd !important;
+            border-radius: 6px;
+        }
+
+        /* Content */
+        #content {
+            transition: margin-left 0.3s ease;
+            padding: 2rem;
+            margin-left: 0;
+        }
+
+        #content.shift {
+            margin-left: 220px;
+        }
+
+        .navbar-custom {
+            background-color: #ffffff;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .logo {
+            height: 40px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar Offcanvas -->
+<div class="offcanvas offcanvas-start sidebar-admin "
+     tabindex="-1"
+     id="sidebarMenu">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title fw-bold">Admin Menu</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+
+        <div class="offcanvas-body p-0">
+            <ul class="list-group list-group-flush">
+
+                <a href="#overview" data-bs-toggle="tab" class="list-group-item list-group-item-action active">
+                    <i class="bi bi-graph-up me-2"></i> Overview
+                </a>
+
+                <a asp-action="Products" class="list-group-item list-group-item-action">
+                    <i class="bi bi-box me-2"></i> Manage Products
+                </a>
+
+                <a asp-action="Reports" class="list-group-item list-group-item-action">
+                    <i class="bi bi-file-earmark-text me-2"></i> Reports
+                </a>
+
+                <a asp-action="AdminUsers" class="list-group-item list-group-item-action">
+                    <i class="bi bi-people me-2"></i> Admin Users
+                </a>
+
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main content -->
+    <div id="main content" class="d-flex flex-column min-vh-100">
+        <!-- Top Navbar -->
+        <nav class="navbar navbar-expand navbar-custom px-3">
+            <button class="btn btn-outline-primary mb-4" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">
+                @* Menu *@
+                <i class="bi bi-list"></i>
+            </button>
+            <a class="navbar-brand me-auto" href="#">
+                <img src="~/images/logo.png" alt="Logo" class="logo" />
+            </a>
+
+            <div class="nav-text">
+                    <img src="~/images/logo.png" alt="Logo" style="height:40px;" class="me-3">
+                    Admin: <strong>@(ViewBag.AdminEmail ?? "Admin")</strong>
+                </div>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="content">
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const content = document.getElementById('content');
+        const toggleBtn = document.getElementById('menu-toggle');
+
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('show');
+            content.classList.toggle('shift');
+        });
+    </script>
+</body>
+
+</html>

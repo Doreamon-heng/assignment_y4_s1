@@ -1,0 +1,197 @@
+@using ProductCrudApp.Models
+@using System.Linq
+@model AccountViewModel
+
+@{
+    ViewData["Title"] = "My Account";
+}
+
+<div class="container py-5">
+    @{
+        var successMessage = TempData["Message"]?.ToString();
+    }
+
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@successMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- Profile -->
+        <div class="col-lg-4">
+            <form method="post" asp-action="SaveProfile" enctype="multipart/form-data">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">Profile</h5>
+                        <p class="text-muted">Manage your account details</p>
+
+                        <!-- Hidden Id field for model binding -->
+                        <input type="hidden" name="Id" value="@Model.Id" />
+
+                        @{
+                            var nameParts = (Model?.Name ?? string.Empty).Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
+                            var initials = string.Empty;
+                            if (nameParts.Length > 0) initials += nameParts[0].First();
+                            if (nameParts.Length > 1) initials += nameParts[1].First();
+                            initials = initials.ToUpper();
+                        }
+
+                        <div class="text-center mb-4">
+                            <div class="user-avatar d-inline-flex align-items-center justify-content-center mb-2">
+                                @if (!string.IsNullOrEmpty(Model?.AvatarUrl))
+                                {
+                                    <img src="@Model.AvatarUrl" alt="avatar" class="rounded-circle" style="width:96px;height:96px;object-fit:cover;" />
+                                }
+                                else
+                                {
+                                    <span class="avatar-initials">@initials</span>
+                                }
+                            </div>
+                            <div>
+                                <label class="form-label fw-bold mb-0">Profile photo</label>
+                                <div class="small text-muted">PNG, JPG — max 2MB</div>
+                                <input type="file" name="avatarFile" accept="image/*" class="form-control form-control-sm mt-2" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Full name</label>
+                            <input type="text" name="Name" class="form-control" value="@(Model?.Name ?? string.Empty)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Email</label>
+                            <input type="email" name="Email" class="form-control" value="@(Model?.Email ?? string.Empty)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Phone</label>
+                            <input type="tel" name="Phone" class="form-control" value="@(Model?.Phone ?? string.Empty)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Address</label>
+                            <textarea class="form-control" name="Address" rows="3">@(Model?.Address ?? string.Empty)</textarea>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Save Profile</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Orders and Settings -->
+        <div class="col-lg-8">
+            <div class="row g-4">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="card-title mb-0">Recent Orders</h5>
+                                <a asp-controller="Orders" asp-action="Index" class="btn btn-sm btn-outline-secondary">View All</a>
+                            </div>
+
+                            @if (Model.RecentOrders != null && Model.RecentOrders.Count > 0)
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-striped align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>Order #</th>
+                                                <th>Date</th>
+                                                <th>Items</th>
+                                                <th class="text-end">Total</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var o in Model.RecentOrders)
+                                            {
+                                                <tr>
+                                                    <td>#@o.Id</td>
+                                                    <td>@o.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                                                    <td>@(o.Items?.Count() ?? 0)</td>
+                                                    <td class="text-end">@o.GrandTotal.ToString("C")</td>
+                                                    <td class="text-end">
+                                                        <a asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-primary">Details</a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-info mb-0">You have no recent orders.</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">Security</h5>
+                            <p class="text-muted">Change your password</p>
+
+                            <form method="post" asp-controller="Account" asp-action="ChangePassword">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Current password</label>
+                                        <input type="password" name="current" class="form-control" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">New password</label>
+                                        <input type="password" name="newPassword" class="form-control" />
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Confirm new password</label>
+                                        <input type="password" name="confirm" class="form-control" />
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="d-grid">
+                                            <button class="btn btn-outline-danger">Change Password</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card .card-title { font-size: 1.1rem; font-weight: 700; }
+    textarea[readonly] { background-color: #f8f9fa; }
+    .user-avatar {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        background: linear-gradient(135deg,#667eea,#764ba2);
+        color: #fff;
+        font-weight: 700;
+        font-size: 30px;
+    }
+
+    .avatar-initials {
+        display: inline-block;
+        width: 96px;
+        height: 96px;
+        line-height: 96px;
+        text-align: center;
+        color: #fff;
+        font-weight: 700;
+        border-radius: 50%;
+        background: linear-gradient(135deg,#667eea,#764ba2);
+    }
+</style>
+</style>

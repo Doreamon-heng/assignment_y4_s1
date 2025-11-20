@@ -1,0 +1,237 @@
+@model IEnumerable<ProductCrudApp.Models.Product>
+@{
+    ViewData["Title"] = "Products";
+    var categories = (List<string>)ViewBag.Categories ?? new List<string>();
+    var selectedCategory = (string)ViewBag.SelectedCategory;
+}
+
+<div class="products-container py-4">
+    <div class="container-fluid">
+        <!-- Header Section -->
+        <div class="row mb-4 align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-6 fw-bold mb-0">Our Products</h1>
+                <p class="text-muted">Browse our collection of quality items</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Add Product
+                </a>
+            </div>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm p-4">
+                    <form asp-action="Index" method="get" class="row g-3 align-items-end">
+                        <!-- Search Box -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Search Products</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text" name="q" class="form-control" 
+                                       placeholder="Search by name or category..." 
+                                       value="@ViewBag.Q" />
+                            </div>
+                        </div>
+
+                        <!-- Category Filter -->
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Filter by Category</label>
+                            <select name="category" class="form-select">
+                                <option value="">All Categories</option>
+                                @foreach (var cat in categories)
+                                {
+                                    <option value="@cat" selected="@(selectedCategory == cat)">@cat</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="col-md-2">
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-outline-primary">
+                                    <i class="bi bi-funnel"></i> Filter
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Tags -->
+        @if (categories.Any())
+        {
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-action="Index" class="badge bg-light text-dark p-2 text-decoration-none border" style="font-size: 0.95rem;">
+                            <i class="bi bi-x-circle"></i> Clear Filter
+                        </a>
+                        @foreach (var cat in categories)
+                        {
+                            var isActive = selectedCategory == cat;
+                            <a asp-action="Index" asp-route-category="@cat" 
+                               class="badge @(isActive ? "bg-primary" : "bg-light text-dark") p-2 text-decoration-none" 
+                               style="font-size: 0.95rem;">
+                                @cat
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Results Count -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <p class="text-muted">
+                    Showing <strong>@Model.Count()</strong> 
+                    @(selectedCategory != null ? $"products in '{selectedCategory}'" : "products")
+                </p>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="row g-4">
+            @if (!Model.Any())
+            {
+                <div class="col-12">
+                    <div class="alert alert-info text-center py-5">
+                        <i class="bi bi-inbox fs-1"></i>
+                        <p class="mt-3 mb-0">No products found. Try adjusting your filters.</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                @foreach (var p in Model)
+                {
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card h-100 border-0 shadow-sm transition-card">
+                            <!-- Product Image -->
+                            @if (!string.IsNullOrEmpty(p.ProductImage))
+                            {
+                                <img src="@p.ProductImage" class="card-img-top" alt="@p.Name" 
+                                     style="object-fit: cover; height: 250px; cursor: pointer;" 
+                                     data-bs-toggle="modal" data-bs-target="#imageModal@p.Id">
+                            }
+                            else
+                            {
+                                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                                    <i class="bi bi-image fs-1 text-secondary"></i>
+                                </div>
+                            }
+
+                            <div class="card-body d-flex flex-column">
+                                <!-- Category Badge -->
+                                @if (!string.IsNullOrEmpty(p.Category))
+                                {
+                                    <a asp-action="Index" asp-route-category="@p.Category" 
+                                       class="badge bg-info text-white mb-2 text-decoration-none w-fit" 
+                                       style="width: fit-content;">
+                                        @p.Category
+                                    </a>
+                                }
+
+                                <h5 class="card-title fw-bold">@p.Name</h5>
+                                
+                                <div class="mb-3">
+                                    <p class="card-text mb-1">
+                                        <strong>Price:</strong> 
+                                        <span class="text-primary fs-5">@p.Price.ToString("C")</span>
+                                    </p>
+                                    <p class="card-text mb-0">
+                                        <strong>Stock:</strong> 
+                                        <span class="@(p.Stock > 0 ? "text-success" : "text-danger")">
+                                            @(p.Stock > 0 ? p.Stock + " Available" : "Out of Stock")
+                                        </span>
+                                    </p>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="mt-auto d-flex flex-wrap gap-2">
+                                    <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary flex-grow-1">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-warning flex-grow-1">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-sm btn-danger flex-grow-1">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </a>
+                                    @if (p.Stock > 0)
+                                    {
+                                        <form asp-action="AddToCart" method="post" class="d-inline w-100">
+                                            <input type="hidden" name="id" value="@p.Id" />
+                                            <input type="hidden" name="qty" value="1" />
+                                            <button class="btn btn-sm btn-success w-100">
+                                                <i class="bi bi-cart-plus"></i> Add to Cart
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .products-container {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+
+    .transition-card {
+        transition: all 0.3s ease;
+    }
+
+    .transition-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .badge {
+        transition: all 0.3s ease;
+    }
+
+    .badge:hover {
+        transform: scale(1.05);
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .form-control, .form-select {
+        border-radius: 0.5rem;
+        border: 2px solid #e9ecef;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    }
+
+    .input-group-text {
+        border: 2px solid #e9ecef;
+        border-right: none;
+    }
+
+    .input-group .form-control {
+        border-left: none;
+    }
+</style>
+

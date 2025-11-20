@@ -1,0 +1,436 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - E-Commerce Store</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ProductCrudAppSQLServer.styles.css" asp-append-version="true" />
+
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            overflow-x: hidden;
+            padding-top: 80px;
+        }
+
+        /* ============ NAVBAR ============ */
+        .navbar {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid #e9ecef;
+            padding: 1rem 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1080;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color) !important;
+            letter-spacing: -0.5px;
+        }
+
+        .navbar-brand i {
+            margin-right: 8px;
+        }
+
+        .navbar-nav .nav-link {
+            color: var(--secondary-color) !important;
+            font-weight: 500;
+            margin: 0 8px;
+            padding: 8px 12px !important;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: var(--primary-color) !important;
+            background-color: rgba(13, 110, 253, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .search-box {
+            max-width: 280px;
+            background-color: white;
+            border: 2px solid #e9ecef;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+        }
+
+        .search-box input {
+            border: none;
+            padding: 10px 12px;
+        }
+
+        .search-box input::placeholder {
+            color: #adb5bd;
+        }
+
+        .nav-icon {
+            font-size: 1.3rem;
+            color: var(--secondary-color);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-icon:hover {
+            color: var(--primary-color);
+            transform: scale(1.1);
+        }
+
+        .menu-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 8px 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .menu-btn:hover {
+            background-color: #0b5ed7;
+            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* ============ SIDEBAR ============ */
+        .sidebar {
+            position: fixed;
+            top: 80px;
+            left: -300px;
+            width: 300px;
+            height: calc(100vh - 80px);
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            transition: left 0.3s ease;
+            z-index: 1070;
+            overflow-y: auto;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
+            padding: 30px 0;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 0 20px;
+            color: white;
+        }
+
+        .sidebar-link {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 24px;
+            margin: 5px 10px;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .sidebar-link:hover {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding-left: 32px;
+            box-shadow: inset 2px 0 0 0 var(--primary-color);
+        }
+
+        .sidebar-link i {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-divider {
+            height: 1px;
+            background-color: rgba(255, 255, 255, 0.1);
+            margin: 15px 0;
+        }
+
+        /* ============ OVERLAY ============ */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0);
+            display: none;
+            z-index: 1060;
+            transition: background-color 0.3s ease;
+        }
+
+        .overlay.active {
+            display: block;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        /* ============ MAIN CONTENT ============ */
+        main {
+            min-height: calc(100vh - 80px);
+            padding: 40px 20px;
+        }
+
+        /* ============ FOOTER ============ */
+        footer {
+            background: linear-gradient(180deg, var(--dark-color) 0%, #1a1e23 100%);
+            color: #adb5bd;
+            padding: 60px 0 20px;
+            margin-top: 80px;
+            border-top: 1px solid #495057;
+        }
+
+        footer h5 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        footer a {
+            color: #adb5bd;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        footer a:hover {
+            color: var(--primary-color);
+            transform: translateX(4px);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #495057;
+            margin-top: 40px;
+            padding-top: 20px;
+            text-align: center;
+        }
+    </style>
+
+    <style media="(max-width: 768px)">
+        body {
+            padding-top: 70px;
+        }
+
+        main {
+            padding: 20px 15px;
+        }
+
+        .sidebar {
+            width: 280px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between align-items-center w-100">
+                    <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-shop"></i> Store
+                    </a>
+
+                    <ul class="navbar-nav d-none d-lg-flex flex-row gap-2 mb-0">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house"></i> Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Products" asp-action="Index">
+                                <i class="bi bi-bag"></i> Products
+                            </a>
+                        </li>
+                        <li class="nav-item d-none">
+                            <a class="nav-link" asp-area="Admin" asp-controller="AdminDashboard" asp-action="Index">
+                                <i class="bi bi-speedometer2"></i> Admin
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="search-box d-none d-md-flex">
+                        <span class="input-group-text bg-transparent border-0">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+                        <input type="text" class="form-control" placeholder="Search products...">
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3">
+                        <button class="d-lg-none nav-icon" type="button" data-bs-toggle="modal" data-bs-target="#searchModal">
+                            <i class="bi bi-search"></i>
+                        </button>
+
+                        <a asp-controller="Cart" asp-action="Index" class="nav-icon">
+                            <i class="bi bi-bag-check"></i>
+                        </a>
+
+                        <a asp-controller="Account" asp-action="Index" class="nav-icon">
+                            <i class="bi bi-person-circle"></i>
+                        </a>
+
+                        <button class="menu-btn d-lg-none" id="menu-btn">
+                            <i class="bi bi-list"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="sidebar" id="sidebar">
+        <h5 class="sidebar-title">
+            <i class="bi bi-menu-button-wide"></i> Menu
+        </h5>
+        <a class="sidebar-link" asp-controller="Home" asp-action="Index">
+            <i class="bi bi-house"></i> Home
+        </a>
+        <a class="sidebar-link" asp-controller="Products" asp-action="Index">
+            <i class="bi bi-bag"></i> Products
+        </a>
+        <a class="sidebar-link" asp-controller="Cart" asp-action="Index">
+            <i class="bi bi-cart"></i> Cart
+        </a>
+        <div class="sidebar-divider"></div>
+        <a class="sidebar-link" asp-controller="Orders" asp-action="Checkout">
+            <i class="bi bi-credit-card"></i> Checkout
+        </a>
+        <a class="sidebar-link" asp-controller="Reports" asp-action="Daily">
+            <i class="bi bi-bar-chart"></i> Daily Report
+        </a>
+        <a class="sidebar-link" asp-controller="Products" asp-action="Create">
+            <i class="bi bi-plus-circle"></i> Create Product
+        </a>
+        <div class="sidebar-divider"></div>
+        <a class="sidebar-link" asp-controller="Home" asp-action="Privacy">
+            <i class="bi bi-shield-lock"></i> Privacy
+        </a>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+
+    <div class="modal fade" id="searchModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-fullscreen-sm-down">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, var(--primary-color) 0%, #0b5ed7 100%); border: none;">
+                    <h5 class="modal-title" style="color: white; font-weight: 700;">
+                        <i class="bi bi-search"></i> Search Products
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: brightness(0) invert(1);"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" class="form-control form-control-lg" placeholder="Search for products...">
+                    <div class="mt-4">
+                        <p class="text-muted text-center">Start typing to search...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <footer>
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-3 mb-4">
+                    <h5>Quick Links</h5>
+                    <a asp-controller="Home" asp-action="Index">Home</a>
+                    <a asp-controller="Products" asp-action="Index">Products</a>
+                    <a asp-controller="Cart" asp-action="Index">Shopping Cart</a>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5>Customer Support</h5>
+                    <a href="#">Contact Us</a>
+                    <a href="#">FAQ</a>
+                    <a href="#">Shipping Info</a>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5>Legal</h5>
+                    <a asp-controller="Home" asp-action="Privacy">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5>Follow Us</h5>
+                    <div class="d-flex gap-3">
+                        <a href="#"><i class="bi bi-facebook"></i></a>
+                        <a href="#"><i class="bi bi-twitter"></i></a>
+                        <a href="#"><i class="bi bi-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 E-Commerce Store. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
+        const menuBtn = document.getElementById("menu-btn");
+
+        menuBtn?.addEventListener("click", () => {
+            sidebar.classList.toggle("active");
+            overlay.classList.toggle("active");
+        });
+
+        overlay?.addEventListener("click", () => {
+            sidebar.classList.remove("active");
+            overlay.classList.remove("active");
+        });
+
+        document.querySelectorAll(".sidebar-link").forEach(link => {
+            link.addEventListener("click", () => {
+                sidebar.classList.remove("active");
+                overlay.classList.remove("active");
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

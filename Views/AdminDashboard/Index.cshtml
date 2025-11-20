@@ -1,0 +1,185 @@
+
+@{
+    Layout = "_AdminDashboardLayout";
+    ViewBag.ActiveMenu = "dashboard";
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container-fluid py-4">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="h2 fw-bold">Admin Dashboard</h1>
+            <p class="text-muted">Welcome back! Here's your store overview.</p>
+        </div>
+        <div class="btn-group">
+            <a asp-action="CreateProduct" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Add Product
+            </a>
+            <a asp-action="RegisterAdmin" class="btn btn-success">
+                <i class="bi bi-person-plus me-2"></i>Register Admin
+            </a>
+        </div>
+    </div>
+
+    <!-- METRICS -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted mb-1">Total Products</p>
+                            <h3 class="fw-bold">@ViewBag.TotalProducts</h3>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 p-3 rounded">
+                            <i class="bi bi-box-seam text-primary" style="font-size:24px;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted mb-1">Total Orders</p>
+                            <h3 class="fw-bold">@ViewBag.TotalOrders</h3>
+                        </div>
+                        <div class="bg-success bg-opacity-10 p-3 rounded">
+                            <i class="bi bi-bag-check text-success" style="font-size:24px;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted mb-1">Total Revenue</p>
+                            <h3 class="fw-bold">@ViewBag.TotalRevenue.ToString("C")</h3>
+                        </div>
+                        <div class="bg-info bg-opacity-10 p-3 rounded">
+                            <i class="bi bi-cash-coin text-info" style="font-size:24px;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted mb-1">Low Stock</p>
+                            <h3 class="fw-bold">@ViewBag.LowStockProducts</h3>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 p-3 rounded">
+                            <i class="bi bi-exclamation-triangle text-warning" style="font-size:24px;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECENT ORDERS -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom">
+            <h5 class="mb-0 fw-bold">Recent Orders</h5>
+        </div>
+        <div class="card-body">
+            @if (ViewBag.RecentOrders?.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Date</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in ViewBag.RecentOrders)
+                            {
+                                <tr>
+                                    <td><strong>#@order.Id</strong></td>
+                                    <td>@order.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td>@(order.Items?.Count ?? 0) items</td>
+                                    <td><strong>@order.GrandTotal.ToString("C")</strong></td>
+                                    <td>
+                                        <span class="badge bg-success">Completed</span>
+                                    </td>
+                                    <td>
+                                        <a asp-controller="Orders" asp-action="Details"
+                                           asp-route-id="@order.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-info-circle me-2"></i>No orders yet.
+                </div>
+            }
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .card {
+        border-radius: 8px;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    /* SIDEBAR */
+    .sidebar-admin {
+        width: 260px;
+        background: #ffffff;
+        border-right: 1px solid #e5e5e5;
+    }
+
+    .list-group-item {
+        padding: 14px 20px;
+        font-size: 15px;
+        font-weight: 500;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .list-group-item:hover {
+        background: #f8f9fa;
+    }
+
+    .list-group-item.active {
+        background: #007bff;
+        color: #fff;
+        border: none;
+    }
+
+    .bg-opacity-10 {
+        --bs-bg-opacity: 0.1;
+    }
+</style>

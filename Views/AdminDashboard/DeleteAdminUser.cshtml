@@ -1,0 +1,90 @@
+@using ProductCrudApp.Models
+@model UserProfile
+
+@{
+    Layout = "_AdminDashboardLayout";
+    ViewBag.ActiveMenu = "adminusers";
+    ViewData["Title"] = "Delete Admin User";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm border-danger">
+                <div class="card-header bg-danger bg-opacity-10 border-danger">
+                    <h4 class="mb-0 fw-bold text-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Delete Admin User
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        @if (!string.IsNullOrEmpty(Model.AvatarUrl))
+                        {
+                            <img src="@Model.AvatarUrl" alt="@Model.Name" class="rounded-circle" style="width:120px;height:120px;object-fit:cover;" />
+                        }
+                        else
+                        {
+                            var nameParts = (Model.Name ?? string.Empty).Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
+                            var initials = string.Empty;
+                            if (nameParts.Length > 0) initials += nameParts[0].First();
+                            if (nameParts.Length > 1) initials += nameParts[1].First();
+                            initials = initials.ToUpper();
+                            <div class="d-inline-flex align-items-center justify-content-center text-white fw-bold rounded-circle" style="width:120px;height:120px;background:linear-gradient(135deg,#667eea,#764ba2);font-size:36px;">
+                                @initials
+                            </div>
+                        }
+                    </div>
+
+                    <h5 class="fw-bold text-center mb-3">@Model.Name</h5>
+
+                    <div class="alert alert-warning mb-4">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        <strong>Warning!</strong> This action cannot be undone. The admin user and associated avatar will be permanently deleted.
+                    </div>
+
+                    <div class="user-details mb-4 bg-light p-3 rounded">
+                        <div class="row">
+                            <div class="col-6">
+                                <p class="text-muted mb-1">Email:</p>
+                                <p class="fw-bold">@Model.Email</p>
+                            </div>
+                            <div class="col-6">
+                                <p class="text-muted mb-1">Phone:</p>
+                                <p class="fw-bold">@(Model.Phone ?? "N/A")</p>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <p class="text-muted mb-1">User ID:</p>
+                                <p class="fw-bold">#@Model.Id</p>
+                            </div>
+                            <div class="col-6">
+                                <p class="text-muted mb-1">Registered:</p>
+                                <p class="fw-bold">@Model.CreatedAt.ToString("yyyy-MM-dd")</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="AdminUsers" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="bi bi-trash me-2"></i>Delete Admin
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 8px;
+    }
+
+    .bg-opacity-10 {
+        --bs-bg-opacity: 0.1;
+    }
+</style>

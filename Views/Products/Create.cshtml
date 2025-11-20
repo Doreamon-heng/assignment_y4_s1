@@ -1,0 +1,12 @@
+@model ProductCrudApp.Models.Product
+@{
+    ViewData["Title"] = "Create";
+}
+<h2>Create Product</h2>
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <partial name="_Form" />
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

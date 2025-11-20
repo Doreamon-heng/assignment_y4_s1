@@ -1,0 +1,277 @@
+@model ProductCrudApp.Models.Product
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<div class="product-details-container py-5">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a asp-controller="Home" asp-action="Index">Home</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a asp-controller="Products" asp-action="Index">Products</a>
+                </li>
+                <li class="breadcrumb-item active">@Model.Name</li>
+            </ol>
+        </nav>
+
+        <!-- Product Details Content -->
+        <div class="row g-4">
+            <!-- Product Image Section -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm p-3 sticky-top" style="top: 80px;">
+                    @if (!string.IsNullOrEmpty(Model.ProductImage))
+                    {
+                        <img src="@Model.ProductImage" 
+                             alt="@Model.Name" 
+                             class="card-img-top rounded" 
+                             style="object-fit: cover; height: 500px; cursor: zoom-in;"
+                             id="productImage" />
+                    }
+                    else
+                    {
+                        <div class="bg-light d-flex align-items-center justify-content-center rounded" style="height: 500px;">
+                            <div class="text-center">
+                                <i class="bi bi-image fs-1 text-secondary mb-3"></i>
+                                <p class="text-muted">No image available</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Product Information Section -->
+            <div class="col-lg-6">
+                <div class="row g-4">
+                    <!-- Header Info -->
+                    <div class="col-12">
+                        <div>
+                            <!-- Category Badge -->
+                            @if (!string.IsNullOrEmpty(Model.Category))
+                            {
+                                <a asp-controller="Products" asp-action="Index" asp-route-category="@Model.Category"
+                                   class="badge bg-info text-white p-2 mb-3 text-decoration-none">
+                                    <i class="bi bi-tag"></i> @Model.Category
+                                </a>
+                            }
+
+                            <h1 class="display-5 fw-bold mb-3">@Model.Name</h1>
+
+                            <!-- Price Section -->
+                            <div class="mb-4">
+                                <div class="display-4 text-primary fw-bold">
+                                    @Model.Price.ToString("C")
+                                </div>
+                            </div>
+
+                            <!-- Stock Status -->
+                            <div class="mb-4">
+                                <p class="mb-2">
+                                    <strong>Availability:</strong>
+                                </p>
+                                @if (Model.Stock > 0)
+                                {
+                                    <div class="alert alert-success d-inline-block px-3 py-2">
+                                        <i class="bi bi-check-circle-fill"></i> 
+                                        <strong>@Model.Stock items in stock</strong>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="alert alert-danger d-inline-block px-3 py-2">
+                                        <i class="bi bi-exclamation-circle-fill"></i> 
+                                        <strong>Out of Stock</strong>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Details Card -->
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title mb-4">
+                                    <i class="bi bi-info-circle"></i> Product Information
+                                </h5>
+
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <p class="mb-1 text-muted"><small><strong>Product Name</strong></small></p>
+                                        <p class="fs-6">@Model.Name</p>
+                                        <hr class="my-2" />
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <p class="mb-1 text-muted"><small><strong>Category</strong></small></p>
+                                        <p class="fs-6">
+                                            @if (!string.IsNullOrEmpty(Model.Category))
+                                            {
+                                                <a asp-controller="Products" asp-action="Index" 
+                                                   asp-route-category="@Model.Category"
+                                                   class="link-primary text-decoration-none">
+                                                    @Model.Category
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Not specified</span>
+                                            }
+                                        </p>
+                                        <hr class="my-2" />
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <p class="mb-1 text-muted"><small><strong>Price</strong></small></p>
+                                        <p class="fs-6 text-primary fw-bold">@Model.Price.ToString("C")</p>
+                                        <hr class="my-2" />
+                                    </div>
+
+                                    <div class="col-12">
+                                        <p class="mb-1 text-muted"><small><strong>Stock Available</strong></small></p>
+                                        <p class="fs-6">
+                                            <span class="@(Model.Stock > 0 ? "text-success fw-bold" : "text-danger fw-bold")">
+                                                @(Model.Stock > 0 ? $"{Model.Stock} units" : "Out of Stock")
+                                            </span>
+                                        </p>
+                                        <hr class="my-2" />
+                                    </div>
+
+                                    <div class="col-12">
+                                        <p class="mb-1 text-muted"><small><strong>Added On</strong></small></p>
+                                        <p class="fs-6">@Model.CreatedAt.ToString("MMMM dd, yyyy HH:mm")</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add to Cart Section -->
+                    @if (Model.Stock > 0)
+                    {
+                        <div class="col-12">
+                            <form asp-controller="Products" asp-action="AddToCart" method="post">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <div class="card border-0 shadow-sm bg-light">
+                                    <div class="card-body">
+                                        <h5 class="card-title mb-3">
+                                            <i class="bi bi-bag-plus"></i> Add to Cart
+                                        </h5>
+                                        <div class="row g-2 align-items-end">
+                                            <div class="col-md-6">
+                                                <label for="qty" class="form-label fw-semibold">Quantity</label>
+                                                <input type="number" 
+                                                       id="qty"
+                                                       name="qty" 
+                                                       class="form-control form-control-lg" 
+                                                       value="1" 
+                                                       min="1" 
+                                                       max="@Model.Stock"
+                                                       required />
+                                                <small class="text-muted">Max: @Model.Stock available</small>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <button type="submit" class="btn btn-success btn-lg w-100">
+                                                    <i class="bi bi-cart-plus"></i> Add to Cart
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    }
+
+                    <!-- Action Buttons -->
+                    <div class="col-12">
+                        <div class="d-grid gap-2 d-md-flex">
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-lg flex-md-grow-1">
+                                <i class="bi bi-pencil-square"></i> Edit Product
+                            </a>
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg flex-md-grow-1">
+                                <i class="bi bi-arrow-left"></i> Back to Products
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .product-details-container {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+
+    .sticky-top {
+        position: sticky;
+        top: 80px;
+    }
+
+    .card {
+        border-radius: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .btn-lg {
+        border-radius: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-lg:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .badge {
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+    }
+
+    .badge:hover {
+        transform: scale(1.05);
+    }
+
+    .form-control-lg {
+        border-radius: 0.5rem;
+        border: 2px solid #e9ecef;
+    }
+
+    .form-control-lg:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15);
+    }
+
+    .breadcrumb {
+        background-color: rgba(255, 255, 255, 0.9);
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+</style>
+
+<style media="(max-width: 768px)">
+    .sticky-top {
+        position: static;
+        top: auto;
+    }
+
+    .display-5 {
+        font-size: 1.75rem;
+    }
+
+    .display-4 {
+        font-size: 1.5rem;
+    }
+</style>
